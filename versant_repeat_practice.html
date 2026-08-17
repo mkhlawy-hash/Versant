@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versant Practice Platform - Full Material</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+            direction: ltr;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #1a73e8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .tabs-nav {
+            display: flex;
+            background: #e8f0fe;
+            border-bottom: 2px solid #d0e1fd;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a73e8;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #1557b0;
+            border-bottom: 3px solid #1a73e8;
+        }
+
+        .main-content {
+            padding: 25px;
+        }
+
+        .selector-box {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .selector-box label {
+            font-weight: bold;
+        }
+
+        select {
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+            direction: ltr;
+            font-size: 18px;
+            line-height: 1.6;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            white-space: pre-line;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary { background: #1a73e8; color: white; }
+        .btn-primary:hover { background: #1557b0; }
+
+        .btn-success { background: #34a853; color: white; }
+        .btn-success:hover { background: #2d8e47; }
+
+        .btn-secondary { background: #5f6368; color: white; }
+        .btn-secondary:hover { background: #474a4d; }
+
+        .btn-warning { background: #f9ab00; color: white; }
+        .btn-warning:hover { background: #e39c00; }
+
+        .input-text {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            direction: ltr;
+            margin-bottom: 10px;
+        }
+
+        textarea.input-text {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .status {
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+            font-weight: bold;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Versant Interactive Practice Platform</h1>
+        <p>Complete Material Practice with Speech Synthesis</p>
+    </header>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchPart('A', event)">Part A: Repeat</button>
+        <button class="tab-btn" onclick="switchPart('B', event)">Part B: Sentence Builds</button>
+        <button class="tab-btn" onclick="switchPart('C', event)">Part C: Complete</button>
+        <button class="tab-btn" onclick="switchPart('F', event)">Part F: Dictation</button>
+        <button class="tab-btn" onclick="switchPart('G', event)">Part G: Passage Reconstruction</button>
+    </div>
+
+    <div class="main-content">
+        <div class="selector-box">
+            <label for="testSelect">Select Section/Test:</label>
+            <select id="testSelect" onchange="loadTestContent()"></select>
+            <span id="counterDisplay" style="margin-left: auto; font-weight: bold; color: #666;"></span>
+        </div>
+
+        <div class="content-box" id="displayArea">
+            Loading content...
+        </div>
+
+        <!-- Standard Controls -->
+        <div class="controls" id="standardControls">
+            <button class="btn btn-secondary" onclick="prevItem()">⬅️ Previous</button>
+            <button class="btn btn-primary" onclick="speakText()">🔊 Listen</button>
+            <button class="btn btn-secondary hidden" onclick="toggleAnswer()" id="answerBtn">👁️ Show Answer</button>
+            <button class="btn btn-success" onclick="nextItem()">Next ➡️</button>
+        </div>
+
+        <!-- Part F: Dictation Controls -->
+        <div id="dictationSection" class="hidden">
+            <input type="text" id="userInput" class="input-text" placeholder="Type the sentence you hear here..." dir="ltr">
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="prevItem()">⬅️ Previous</button>
+                <button class="btn btn-primary" onclick="speakText()">🔊 Listen</button>
+                <button class="btn btn-warning" onclick="checkDictation()">🔍 Check Answer</button>
+                <button class="btn btn-success" onclick="nextItem()">Next ➡️</button>
+            </div>
+        </div>
+
+        <!-- Part G: Passage Reconstruction Controls -->
+        <div id="summarySection" class="hidden">
+            <textarea id="summaryInput" class="input-text" placeholder="Write your summary here..." dir="ltr"></textarea>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="prevItem()">⬅️ Previous</button>
+                <button class="btn btn-primary" onclick="speakText()">🔊 Listen Passage</button>
+                <button class="btn btn-warning" onclick="toggleSummaryAnswer()">🔍 Compare with Model Summary</button>
+                <button class="btn btn-success" onclick="nextItem()">Next Passage ➡️</button>
+            </div>
+            <div id="referenceSummaryBox" class="content-box hidden" style="background:#eef6ff; margin-top:10px; font-size:16px;"></div>
+        </div>
+
+        <div class="status" id="statusMessage"></div>
+    </div>
+</div>
+
+<script>
+    const database = {
+        'A': {
+            name: "Repeat",
+            tests: {
+                't1': { title: "Test 1 (16)", items: [
+                    "Do you know what's wrong with the printer?",
+                    "Where is the company's mail room?",
+                    "You are allowed 30 minutes for a lunch break.",
+                    "I'm pretty sure that we can meet the deadline.",
+                    "You can count on me.",
+                    "Here is my business card, so be sure to call.",
+                    "The files for the company are on the external drive.",
+                    "Please put that letter back on my desk.",
+                    "The train station is at the end of this road.",
+                    "You need to ask permission to leave work early.",
+                    "I need to stop at the store on the way home.",
+                    "I left my umbrella on the train.",
+                    "The discount doesn't apply to postage and packaging costs.",
+                    "The new computer system is very efficient and powerful.",
+                    "All employees will be assigned additional duties.",
+                    "It is company policy that uniforms should always be cleaned and pressed."
+                ]},
+                't2': { title: "Test 2 (16)", items: [
+                    "Are you sure it's not a problem?",
+                    "The copy machine is broken again.",
+                    "I'll send the document to you by mail.",
+                    "I always arrive a little early for work.",
+                    "All employees are allowed to wear casual clothes on Friday.",
+                    "Are you free to talk now?",
+                    "I forgot to bring my phone with me today.",
+                    "I'm afraid I'm busy with other things right now.",
+                    "Could I please have your contact information?",
+                    "After he had all the facts, he ended up changing his opinion.",
+                    "Please put the file back in the cabinet when you are finished.",
+                    "She's just stepped out. Can I take a message?",
+                    "How many employees are going to go to the conference?",
+                    "I'm not reading that book, so you can borrow it.",
+                    "Just tell my assistant and he'll take care of it.",
+                    "I've been having some problems with my computer today."
+                ]},
+                't3': { title: "Test 3 (16)", items: [
+                    "Let's eat at the new restaurant on the way home.",
+                    "Is there a special phone number for customer services?",
+                    "We need to get this done by Friday at the latest.",
+                    "It will take 9 more months to finish the inside of the building.",
+                    "He just wanted to check in to see whether there had been any improvement.",
+                    "Shipping and handling cost an additional $10.",
+                    "She is able to repair almost anything.",
+                    "Representatives may not share their personal information with customers.",
+                    "They are creating a model for a new, more powerful system.",
+                    "The conference room is becoming very disorganized.",
+                    "Are you going to apply for a new job?",
+                    "He's worked for the same company for almost 20 years.",
+                    "We wanted to thank everyone for a job well done.",
+                    "I'll have another assignment for you on Monday.",
+                    "The issue is a low priority right now.",
+                    "I've been meaning to speak to her about that."
+                ]},
+                't4': { title: "Test 4 (16)", items: [
+                    "We've made special arrangements for the additional number of customers.",
+                    "With all the programs available, it can be hard to know which to choose.",
+                    "I emailed the document to him yesterday.",
+                    "This office is such a mess.",
+                    "Sorry, but I'm running a bit late.",
+                    "The volume of the speaker wasn't loud enough.",
+                    "I'm sorry, but that item is out of stock.",
+                    "Everyone tried to act like nothing had happened.",
+                    "Check in at the reception desk before you sit down.",
+                    "Over the last 20 years, this company has changed a lot.",
+                    "The electrician said that he would call tomorrow with the estimate.",
+                    "Have you taken a break yet?",
+                    "Sorry, I must have dialed the wrong number.",
+                    "Where is the exit nearest to the office?",
+                    "The technology sector is growing in this country.",
+                    "You will need to speak to the director about that."
+                ]},
+                't5': { title: "Test 5 (16)", items: [
+                    "Which jacket is yours?",
+                    "Exit through the door on your left.",
+                    "She wanted to know whether the price included meals.",
+                    "You need final written approval for the project.",
+                    "Management reserves the right to refuse service to anyone.",
+                    "I nearly missed the train this morning.",
+                    "How are we going to be able to fit all of this on one page?",
+                    "Many people feel nervous before speaking in front of a group.",
+                    "His flight leaves for London at 10:30 pm.",
+                    "The authors of this book wanted to add more drawings.",
+                    "Orders placed over the telephone must be collected at customer service.",
+                    "The reason for that policy was never clear to me.",
+                    "Please bring two reference letters with you to the interview.",
+                    "Would you be willing to take a cut in pay to learn a new job?",
+                    "The pay raise was too low for me to continue working there.",
+                    "Would you please send me the package as soon as possible?"
+                ]},
+                't6': { title: "Test 6 (16)", items: [
+                    "Operating expenses for the quarter were less than budgeted.",
+                    "Call centers are springing up all over this area.",
+                    "I know I won't be able to get away before 6:30.",
+                    "Everyone knows they made a large profit on that deal.",
+                    "She reminded me to send the invoice two weeks ago.",
+                    "After July 31st, our service charges will have to be increased.",
+                    "We offer discounts for companies that make larger purchases.",
+                    "Late charges will be added to your bill after the 15th.",
+                    "Surprisingly, Carmen managed to get enough money together for her trip.",
+                    "The repair project is going to cost $5,000 altogether.",
+                    "What time do you usually wake up in the morning?",
+                    "I'd like to have one too.",
+                    "The letter needs to get there by Thursday.",
+                    "Take some time to think about the situation before you respond.",
+                    "Refusing to follow the dress code can result in suspension and loss of pay.",
+                    "Stealing from the company is grounds for immediate dismissal."
+                ]},
+                't7': { title: "Test 7 (16)", items: [
+                    "I think I'll have one as well.",
+                    "Take a little time to think about the options available.",
+                    "Where is the ink cartridge for the printer?",
+                    "You don't like my ideas, but can you suggest something better?",
+                    "The delivery arrived yesterday at 5 PM.",
+                    "I'd like to take three vacation days next week.",
+                    "She'll be working from home for the rest of the week.",
+                    "I'm going to need help to finish this on time.",
+                    "Here is my email address and phone number.",
+                    "That was on my desk, so can you please put it back?",
+                    "She needed to read the documents before attending the meeting.",
+                    "He just started work last week.",
+                    "She has 10 people reporting to her now.",
+                    "Can you give me the status of your progress so far?",
+                    "Please give me a draft by the end of next week.",
+                    "He said that it was sent by registered mail."
+                ]},
+                't8': { title: "Test 8 (15)", items: [
+                    "She used to be one of my coworkers.",
+                    "I think I'll take the day off tomorrow.",
+                    "He has 10 years' experience in this line of work.",
+                    "Please analyze all of the data completely for your review.",
+                    "Do you have the weekly report on the integration project?",
+                    "He is going to be busy every single day next week.",
+                    "She'll be available to take our call only after 2:30 pm.",
+                    "I'm afraid I won't be able to read it until the weekend.",
+                    "Can you come right over to my office?",
+                    "He worked an hour late yesterday, so he'll arrive an hour later today.",
+                    "Your sick days cannot be carried forward to next year.",
+                    "She wanted to know whether she could do it later.",
+                    "I consider him to be very reliable.",
+                    "She has never let us down before now.",
+                    "What is the deadline for this report?"
+                ]},
+                't9': { title: "Test 9 (16)", items: [
+                    "Do you know any good places to eat near here?",
+                    "There's a bank right across the street from the office.",
+                    "He left his laptop at a friend's house.",
+                    "I need to know what you're planning to do next week.",
+                    "What's the status of the marketing program?",
+                    "I'm afraid I can't hear you very well.",
+                    "I'll be sure that she gets your message today.",
+                    "He was pleased to receive our response to his proposal.",
+                    "The report indicates trends in the business sector.",
+                    "Twenty years ago, informality in business was not acceptable.",
+                    "All employees are kindly requested to refrain from smoking.",
+                    "There's no point in trying to add more information.",
+                    "Important topics should never be mentioned after the close of a meeting.",
+                    "The president decided not to attend the conference.",
+                    "Their products are always of very high quality.",
+                    "All of these articles need to be inspected before shipment."
+                ]},
+                't10': { title: "Test 10 (16)", items: [
+                    "You can't access that computer software right now.",
+                    "The development manager needs to allow enough room for new employees.",
+                    "Computers should be turned off at the end of the day.",
+                    "The report should have been spell checked.",
+                    "He spent hours editing that document before he sent it.",
+                    "I see from your resume that you were a manager in your last job.",
+                    "Can you please tell us something about your plans for the future?",
+                    "We sometimes have to deal with disappointed or angry customers.",
+                    "He was fired because he always handed his work in late.",
+                    "There is a large difference between the money needed and the money available.",
+                    "When you retire, you may be eligible for a pension.",
+                    "People put money into a business in the hope of making a profit.",
+                    "In the end, we'll need to earn some money from the investment.",
+                    "There is still an outstanding balance on that account.",
+                    "This failure is a good example of what not to do.",
+                    "Plans are already in place to deal with the situation."
+                ]},
+                't_extra': { title: "Extra MP3 Practice Collection (164 items)", items: [
+                    "With all the good programs available, it's difficult to make a quick decision.",
+                    "The search for qualified software engineers is truly difficult.",
+                    "Roads through woods can be scary when there's no light.",
+                    "Somebody told me to speed up.",
+                    "Bob and Tom talked all day.",
+                    "These plates and glasses would make a fine present.",
+                    "Do you accept credit cards?",
+                    "The temperatures in North India are soaring.",
+                    "Which do you like better, books or movies?",
+                    "Why didn't you deserve a larger picnic area?",
+                    "Famous people are rarely seen on the street.",
+                    "During construction, all offices will remain open.",
+                    "His vision of the future is quite frightening.",
+                    "We should be the last people to ask about the factory procedures.",
+                    "I can't believe how quickly those light bulbs need to be replaced.",
+                    "Please look over the terms of the agreement by Friday.",
+                    "Have you seen the answers that arrived on this morning's paper?",
+                    "One of those light bulbs hasn't been working for weeks.",
+                    "The book is so interesting that you won't want to miss a word.",
+                    "We had a really delicious meal at the Italian restaurant near the art museum.",
+                    "Would you please ask Rakesh to come to my office?",
+                    "Please join us for lunch next Tuesday.",
+                    "Lodge time found is on the ground floor.",
+                    "I need help with the new printer.",
+                    "How long have you been studying French?",
+                    "Have you had breakfast yet?",
+                    "I'm sorry, I just stepped out for a moment.",
+                    "I can offer you an upgrade.",
+                    "Are there any customer support services available?",
+                    "We can't offer that, but there's something that I can do.",
+                    "The pay was too low for me to work here.",
+                    "Could you send the part over as soon as possible?",
+                    "When you go for an interview, be sure you're comfortably dressed.",
+                    "Since you don't think you like my ideas, please suggest something better.",
+                    "If you find any air issues in this, be sure to let the operator know.",
+                    "They are trying to fix their problems, but so far they have had no line.",
+                    "Almost all liked the snacks served.",
+                    "It took several months.",
+                    "Do you have time to talk?",
+                    "I must have the wrong number.",
+                    "Which car is yours?",
+                    "This report seems to be out of date.",
+                    "The job is exciting but demands a lot of time.",
+                    "Let's stop at the bank on the way home.",
+                    "I reminded you to send me your invoice last week.",
+                    "We have a corporate program for those interested in larger purchases.",
+                    "Since you don't think you like my ideas, please suggest something better.",
+                    "A plane leaves for Paris at 9:15 AM.",
+                    "These charges will be added after the temp.",
+                    "Received, and to follow the group is grounds for immediate suspension and loss of pay.",
+                    "Leave town on the next train.",
+                    "He can fix anything.",
+                    "I'm never late for work.",
+                    "I start my new job next week.",
+                    "I left my hat in the restaurant.",
+                    "Hire him immediately.",
+                    "Where is the exit located?",
+                    "In this area, agriculture is the major industry.",
+                    "The model is currently out of stock.",
+                    "We can't offer that, but there's something that I can do.",
+                    "After January 1st, the rates will be lowered considerably.",
+                    "When you go for an interview, be sure you're comfortably dressed.",
+                    "Shipping and handling costs are not included in the price.",
+                    "This floor plan is not only larger but also more conveniently laid out.",
+                    "Please join us next spring for our annual conference in New York City.",
+                    "The plane leaves for Paris at 9:15 AM.",
+                    "Hire him immediately.",
+                    "I must have the wrong number.",
+                    "Do you have final written approval for the project?",
+                    "Please take the car; you have to pay for parking.",
+                    "Let's try to get this done by the end of the week.",
+                    "As a matter of policy, representatives may not give their names to customers.",
+                    "These charges will be added after the test.",
+                    "Surprisingly, he managed to raise funds for the repair project.",
+                    "Orders placed less than ten days in advance must be picked up at the counter.",
+                    "I have a good idea.",
+                    "Enter through the door on the right.",
+                    "I'm sorry, I just stepped out for a moment.",
+                    "How many people do you expect to attend the meeting?",
+                    "My job is exciting, but it demands a lot of time.",
+                    "By the middle of the morning, you should sell this software.",
+                    "It's common to feel a bit nervous before speaking to a group.",
+                    "When you go for an interview, be sure you're comfortably dressed.",
+                    "Shipping and handling costs are not included in the price.",
+                    "We made special reservations for our new international client.",
+                    "I prefer traveling in a group.",
+                    "People listen to her.",
+                    "I doubt it. It must have been a plan.",
+                    "I have an interview tomorrow; I'm a little nervous.",
+                    "My parents had a karaoke machine.",
+                    "Have you ever tried Mexican food?",
+                    "It looks like a very peaceful activity.",
+                    "People really shouldn't text while they're walking.",
+                    "Well, I'm interviewing for the position of production assistant.",
+                    "Good afternoon; do you have a reservation with us?",
+                    "Would it be possible to use the computer in your business center to research these hotels?",
+                    "I missed my flight to Tokyo because my cab got stuck in traffic.",
+                    "Would it be possible to have the suitcase replaced by the airline?",
+                    "Actually, I read somewhere that banner ads do influence.",
+                    "Everyone has an opinion about what the city should be spending money on.",
+                    "First, I want to talk about the ways that you can prepare yourself to ask for a raise or promotion.",
+                    "The author of this text would like more figures.",
+                    "The search for qualified software engineers is truly difficult.",
+                    "It's February.",
+                    "I've got a good idea.",
+                    "Do you have any references?",
+                    "I left my hat in the restaurant.",
+                    "How many people do you expect to attend the meeting?",
+                    "He wanted to know if the price included breakfast.",
+                    "Do you have final written approval for the project?",
+                    "With your experience, you will improve the project expectations.",
+                    "By the middle of the morning, you should sell this software.",
+                    "It should take six months to complete the new office construction.",
+                    "Shipping and handling costs are not included in the price.",
+                    "The explanation should be easier to understand if you present it slowly.",
+                    "If you are not registered, please complete the information given below.",
+                    "The books on the shelf are well organized.",
+                    "Exit on your left.",
+                    "This letter must be delivered by tomorrow.",
+                    "Take some time to think about the options available to you.",
+                    "How can we take the quiz in a small text?",
+                    "It takes six months to complete the new office construction.",
+                    "Are you willing to relocate?",
+                    "I heard that they make larger projects take longer.",
+                    "If you're worried, just make a call.",
+                    "Do you have any references?",
+                    "I tried to do my best.",
+                    "He is all alone.",
+                    "You should pay to the government.",
+                    "Are you really wanting to relocate or stay in this location?",
+                    "Highly motivated people are needed for our company.",
+                    "The explanation will be easier to understand when they present it slowly.",
+                    "It's been cloudy the whole week.",
+                    "The bus is running late.",
+                    "Is this the right price?",
+                    "I rarely drink milk.",
+                    "Let's wash the dishes before we leave.",
+                    "Is there any more tea?",
+                    "Beans are my favorite vegetable.",
+                    "I saw him yesterday but not today.",
+                    "The roads are slippery, so be careful.",
+                    "Do you like this yellow shirt?",
+                    "I'll have to pay my fine because my library books are overdue.",
+                    "The new office is across the street from the café.",
+                    "Can you tell them we are going to be late?",
+                    "I always wanted to learn how to play the guitar.",
+                    "Now that school has started again, the extra buses will run every Thursday morning.",
+                    "Most teaching staff make their lecture notes available online.",
+                    "Sydney is Australia's largest city, chief port, and cultural centre.",
+                    "There will be a conference here next summer on using the web for academic research.",
+                    "The university has a world-renowned school of archaeology.",
+                    "Successful applicants will work with a large team of researchers.",
+                    "Higher numbers of patients were infected during the previous outbreak of illness.",
+                    "The final year will consist of four top courses and one project.",
+                    "He started his tutorial presentation right on time.",
+                    "The nearest automatic teller is in front of the autonomy labs.",
+                    "Newspapers are supported primarily by the sale of advertising space.",
+                    "Read the instructions carefully before you start writing your essay.",
+                    "Students should submit two copies of their dissertation to the department office by Friday.",
+                    "All students must sign the attendance register before leaving the lecture hall.",
+                    "Today's lecture on modern American literature has been cancelled.",
+                    "All students attend a safety lecture before they are allowed to use the laboratory.",
+                    "This college has a good reputation for both its research and its teaching.",
+                    "Next week, the department secretary will email you with details."
+                ]}
+            }
+        },
+        'B': {
+            name: "Sentence Builds",
+            tests: {
+                't1': { title: "Test 1", items: [
+                    { jumbled: "anything / see / I didn't", answer: "I didn't see anything." },
+                    { jumbled: "of his / she is / a friend", answer: "She is a friend of his." },
+                    { jumbled: "you here / to see / I never expected", answer: "I never expected to see you here." },
+                    { jumbled: "my little sister / to see / I'm going", answer: "I'm going to see my little sister." },
+                    { jumbled: "the train / thirty minutes late / had arrived", answer: "The train had arrived thirty minutes late." },
+                    { jumbled: "Project is / due today / that important", answer: "That important project is due today." },
+                    { jumbled: "more sales / to make / we hope", answer: "We hope to make more sales." },
+                    { jumbled: "a recent report / in detail / described the findings", answer: "A recent report described the findings in detail." }
+                ]},
+                't2': { title: "Test 2", items: [
+                    { jumbled: "expires / next month / This credit card", answer: "This credit card expires next month." },
+                    { jumbled: "his car / We didn't see / What happened?", answer: "What happened? We didn't see his car." },
+                    { jumbled: "meeting the president / I was / really happy about", answer: "I was really happy about meeting the president." },
+                    { jumbled: "to lead the group / someone else / Let's choose", answer: "Let's choose someone else to lead the group." },
+                    { jumbled: "to win? / do you need / How many points", answer: "How many points do you need to win?" },
+                    { jumbled: "is full of / cars / The parking lot", answer: "The parking lot is full of cars." },
+                    { jumbled: "last week / her management job / She quit", answer: "She quit her management job last week." },
+                    { jumbled: "by email / The document / will be sent", answer: "The document will be sent by email." }
+                ]},
+                't3': { title: "Test 3", items: [
+                    { jumbled: "he? / Is / Where", answer: "Where is he?" },
+                    { jumbled: "awful / tomorrow will be / The weather", answer: "The weather tomorrow will be awful." },
+                    { jumbled: "we go / On vacation / Where should", answer: "Where should we go on vacation?" },
+                    { jumbled: "in the report / There were / A lot of mistakes", answer: "There were a lot of mistakes in the report." },
+                    { jumbled: "she bought? / Did you hear / the company that", answer: "Did you hear the company that she bought?" },
+                    { jumbled: "thanked everyone / when the meeting ended / The Director", answer: "The Director thanked everyone when the meeting ended." },
+                    { jumbled: "that were on sale / All of the items / were very cheap", answer: "All of the items that were on sale were very cheap." },
+                    { jumbled: "open the top / To remove the paper / from the printer", answer: "To remove the paper from the printer, open the top." }
+                ]},
+                't4': { title: "Test 4", items: [
+                    { jumbled: "he? / is / How long / Staying here", answer: "How long is he staying here?" },
+                    { jumbled: "She has / of her house / Some pictures", answer: "She has some pictures of her house." },
+                    { jumbled: "need to be / corrected / These mistakes", answer: "These mistakes need to be corrected." },
+                    { jumbled: "is for sale / Across the street / the house", answer: "The house across the street is for sale." },
+                    { jumbled: "in 30 minutes / The bus / should arrive", answer: "The bus should arrive in 30 minutes." },
+                    { jumbled: "training / Experience / is more important than", answer: "Experience is more important than training." },
+                    { jumbled: "On this form / Your name / Be sure you sign", answer: "Be sure you sign your name on this form." },
+                    { jumbled: "English / learn / He is trying to", answer: "He is trying to learn English." }
+                ]},
+                't5': { title: "Test 5", items: [
+                    { jumbled: "To the new office / looking forward / They were", answer: "They were looking forward to the new office." },
+                    { jumbled: "He left / To see his brother / on Saturday", answer: "He left on Saturday to see his brother." },
+                    { jumbled: "that mess / needs to be / cleaned up", answer: "That mess needs to be cleaned up." },
+                    { jumbled: "deleted / She accidentally / The report", answer: "She accidentally deleted the report." },
+                    { jumbled: "each visitor / needs to screen / The security guard", answer: "The security guard needs to screen each visitor." },
+                    { jumbled: "described the problems / in detail / A recent article", answer: "A recent article described the problems in detail." },
+                    { jumbled: "expected to show / good results / The report is", answer: "The report is expected to show good results." },
+                    { jumbled: "has a policy / About that / The company", answer: "The company has a policy about that." }
+                ]},
+                't6': { title: "Test 6", items: [
+                    { jumbled: "until next Monday? / Is she / Staying here", answer: "Is she staying here until next Monday?" },
+                    { jumbled: "leaving now / He is", answer: "He is leaving now." },
+                    { jumbled: "Very hot / It is / outside today", answer: "It is very hot outside today." },
+                    { jumbled: "were clean / All of / The windows", answer: "All of the windows were clean." },
+                    { jumbled: "are expected to / All employees / Sign in", answer: "All employees are expected to sign in." },
+                    { jumbled: "than expected / lasted longer / Our meeting", answer: "Our meeting lasted longer than expected." },
+                    { jumbled: "than small ones / Earn more money / Bigger projects", answer: "Bigger projects earn more money than small ones." },
+                    { jumbled: "Be placed / Before 12 o'clock / Orders must", answer: "Orders must be placed before 12 o'clock." }
+                ]},
+                't7': { title: "Test 7", items: [
+                    { jumbled: "tidy / Workspace / Keep your", answer: "Keep your workspace tidy." },
+                    { jumbled: "all payments / By the 31st / are due", answer: "All payments are due by the 31st." },
+                    { jumbled: "Should have / Every business / A website", answer: "Every business should have a website." },
+                    { jumbled: "For a job interview / You should / Always prepare", answer: "You should always prepare for a job interview." },
+                    { jumbled: "nearly 5 years ago / The company / Started", answer: "The company started nearly 5 years ago." },
+                    { jumbled: "a valuable employee / She was / considered to be", answer: "She was considered to be a valuable employee." },
+                    { jumbled: "Don't like / Some people / Bright colors", answer: "Some people don't like bright colors." },
+                    { jumbled: "Need to be / The charges / Paid immediately", answer: "The charges need to be paid immediately." }
+                ]},
+                't8': { title: "Test 8", items: [
+                    { jumbled: "her name / No / I don't know", answer: "I don't know her name." },
+                    { jumbled: "taking Friday off / She is", answer: "She is taking Friday off." },
+                    { jumbled: "to increase prices / Needed / The company", answer: "The company needed to increase prices." },
+                    { jumbled: "will be given / for excellent performance / Bonuses", answer: "Bonuses will be given for excellent performance." },
+                    { jumbled: "than before / Many more customers / the company has", answer: "The company has many more customers than before." },
+                    { jumbled: "for vacation / July is / a popular month", answer: "July is a popular month for vacation." },
+                    { jumbled: "shouting at / Her boss / She regretted", answer: "She regretted shouting at her boss." },
+                    { jumbled: "more supplies / To purchase / We need", answer: "We need to purchase more supplies." }
+                ]},
+                't9': { title: "Test 9", items: [
+                    { jumbled: "I'm sorry / Hear you / I can't", answer: "I can't hear you. I'm sorry." },
+                    { jumbled: "a co-worker / He is / of hers", answer: "He is a co-worker of hers." },
+                    { jumbled: "To see / Him again", answer: "To see him again." },
+                    { jumbled: "is taller / My big brother / than me", answer: "My big brother is taller than me." },
+                    { jumbled: "was delayed / for two hours / The flight", answer: "The flight was delayed for two hours." },
+                    { jumbled: "is overdue / That financial / report", answer: "That financial report is overdue." },
+                    { jumbled: "to decline / Sales started / in January", answer: "Sales started to decline in January." },
+                    { jumbled: "person / She is / A very kind", answer: "She is a very kind person." }
+                ]},
+                't10': { title: "Test 10", items: [
+                    { jumbled: "In my opinion / too much money / It isn't", answer: "In my opinion, it isn't too much money." },
+                    { jumbled: "were less / than expected / The expenses", answer: "The expenses were less than expected." },
+                    { jumbled: "A piece of / That is / Special equipment", answer: "That is a piece of special equipment." },
+                    { jumbled: "is going / The maintenance cost / to decrease", answer: "The maintenance cost is going to decrease." },
+                    { jumbled: "went down yesterday / for three hours / The system", answer: "The system went down yesterday for three hours." },
+                    { jumbled: "our network providers / They are / One of", answer: "They are one of our network providers." },
+                    { jumbled: "needs to / The volume of email / be reduced", answer: "The volume of email needs to be reduced." },
+                    { jumbled: "in advance / Approval must / be given", answer: "Approval must be given in advance." }
+                ]},
+                't_extra': { title: "Extra Practice Items (16)", items: [
+                    { jumbled: "how long / are you / Staying here", answer: "How long are you staying here?" },
+                    { jumbled: "any pictures / do you have / Of your family", answer: "Do you have any pictures of your family?" },
+                    { jumbled: "he is / a friend / Of mine", answer: "He is a friend of mine." },
+                    { jumbled: "is for sale / The house / Next door", answer: "The house next door is for sale." },
+                    { jumbled: "cleaned up / That mess / his brother", answer: "His brother cleaned up that mess." },
+                    { jumbled: "insurance that suits / You should select / your family needs", answer: "You should select insurance that suits your family needs." },
+                    { jumbled: "schedule will be / Available later today / the new training", answer: "The new training schedule will be available later today." },
+                    { jumbled: "in detail / Our recent report / describe the finding", answer: "Our recent report describe the finding in detail." },
+                    { jumbled: "going / Are they / where", answer: "Where are they going?" },
+                    { jumbled: "windows / All the / were broken", answer: "All the windows were broken." },
+                    { jumbled: "why / Talked / with the dog", answer: "Why talked with the dog." },
+                    { jumbled: "we are going / Some old friends / to see", answer: "We are going to see some old friends." },
+                    { jumbled: "has limited / That building / internet access", answer: "That building has limited internet access." },
+                    { jumbled: "the sales man / Left immediately / after the meeting ended", answer: "The sales man left immediately after the meeting ended." },
+                    { jumbled: "in there absent / They discovered / what had occurred", answer: "They discovered what had occurred in there absent." },
+                    { jumbled: "describe the finding / Our recent report / in detail", answer: "Our recent report describe the finding in detail." }
+                ]}
+            }
+        },
+        'C': {
+            name: "Complete",
+            tests: {
+                'pdf_all': { title: "Complete PDF Material (1-111)", items: [
+                    { sentence: "A good policy is to always ( ____ ) to customer requests within 24 hours. Otherwise, they tend to become annoyed and may find other providers.", answer: "respond" },
+                    { sentence: "The department is responsible for the mistake so they will have to ( ____ ) the cost of the failure themselves.", answer: "pay" },
+                    { sentence: "We offer our customers the ( ____ ) of placing orders by phone or online.", answer: "service" },
+                    { sentence: "I'm sorry I'm late. I ( ____ ) up late this morning.", answer: "woke" },
+                    { sentence: "How much does the necklace ( ____ )? I don't see a price.", answer: "cost" },
+                    { sentence: "The bill wasn't right. I think they ( ____ ) a mistake.", answer: "made" },
+                    { sentence: "To ( ____ ) our first major success, we're going to throw a party.", answer: "celebrate" },
+                    { sentence: "Before you drive over the bridge you have to pay the ( ____ ) at the booth.", answer: "tax" },
+                    { sentence: "The company ( ____ ) its target last year and reported a profit.", answer: "hit" },
+                    { sentence: "Please check all envelopes for the correct ( ____ ) address.", answer: "return" },
+                    { sentence: "My ( ____ ) are ringing because the music was so loud at the concert.", answer: "ears" },
+                    { sentence: "I had to take out a ( ____ ) from the bank to cover the cost of replacing the roof of my house.", answer: "loan" },
+                    { sentence: "The training program ( ____ ) a wide selection of courses to any interested employee at a minimum charge.", answer: "offers" },
+                    { sentence: "It ( ____ ) to be seen whether the company will stay in business next year.", answer: "has" },
+                    { sentence: "Should I turn ( ____ ) or left at the next corner?", answer: "right" },
+                    { sentence: "I'm a salesman. And you, what do you ( ____ )?", answer: "do" },
+                    { sentence: "She gets her supplies at a ( ____ ) rate because she buys in bulk.", answer: "low" },
+                    { sentence: "This is cutting ( ____ ) technology it's the best on the market.", answer: "edge" },
+                    { sentence: "Today is Tuesday. Yesterday was ( ____ ).", answer: "Monday" },
+                    { sentence: "( ____ ) making one last modification to the layout, the newsletter was ready to be sent out.", answer: "After" },
+                    { sentence: "Finally, everything I had to do is finished now that the project has reached ( ____ ).", answer: "end" },
+                    { sentence: "What ( ____ ) is it? I don't have a watch.", answer: "time" },
+                    { sentence: "Can you turn the lights ( ____ )? I can't see anything.", answer: "ON" },
+                    { sentence: "When it rains, there are dark ( ____ ) in the sky.", answer: "clouds" },
+                    { sentence: "An increasing ( ____ ) of the businesses have recently shut down due to the economic downturn.", answer: "number" },
+                    { sentence: "The product is out of stock until the next ( ____ ) arrives.", answer: "shipment" },
+                    { sentence: "I went shopping yesterday and spent all my ( ____ ).", answer: "money" },
+                    { sentence: "The store had only been in business for two months when the ( ____ ) sold it.", answer: "owner" },
+                    { sentence: "The employees of our factory must follow a strict set of safety ( ____ ).", answer: "protocols" },
+                    { sentence: "My friend, who has lived in New York all his life, took me a personal ( ____ ) of the city.", answer: "tour" },
+                    { sentence: "The number of attendees far exceeded our expectation. The event site was very ( ____ ); it was not even easy to walk around.", answer: "crowded" },
+                    { sentence: "How many languages can you ( ____ )?", answer: "speak" },
+                    { sentence: "I don't have my credit card. I must have ( ____ ) it at home.", answer: "left" },
+                    { sentence: "It looks like this document has been edited already - is this the final ( ____ )?", answer: "copy" },
+                    { sentence: "The new trainees are ( ____ ) along just fine.", answer: "working" },
+                    { sentence: "She ran to the corner, but she just ( ____ ) the bus, so she had to wait for the next one.", answer: "missed" },
+                    { sentence: "If you want to meet with the CEO, you need to make an ( ____ ) weeks in advance.", answer: "appointment" },
+                    { sentence: "He's so concerned for the environment that I wasn't surprised when he told me the soles of his shoes were made out of ( ____ ) old tires.", answer: "his" },
+                    { sentence: "If you don't ( ____ ) the height requirement, you are not allowed to get on the ride.", answer: "fulfill" },
+                    { sentence: "Negotiations came to a halt as leaders struggled to reach terms that were ( ____ ) to both parties.", answer: "acceptable" },
+                    { sentence: "He's running ( ____ ); he should have been here an hour ago.", answer: "late" },
+                    { sentence: "When my bicycle got a flat ( ____ ), I had to take the train to work.", answer: "tyre" },
+                    { sentence: "We had planned to go hiking today, but the weather was so bad that we had to come up with an ( ____ ) plan.", answer: "alternate" },
+                    { sentence: "There was a clear blue sky and the sun was ( ____ ).", answer: "bright" },
+                    { sentence: "In cities with good public ( ____ ), it's hard to understand why people insist on driving themselves to work.", answer: "transportation" },
+                    { sentence: "Workers who have previously completed training are ( ____ ) from the new training requirements.", answer: "exempted" },
+                    { sentence: "I ( ____ ) my clothes off at the dry cleaner on my way to work this morning.", answer: "dropped" },
+                    { sentence: "Please make sure that all seatbelts are securely ( ____ ).", answer: "fastened" },
+                    { sentence: "It is so bright and clear today. There isn't a ( ____ ) in the sky.", answer: "cloud" },
+                    { sentence: "I highly ( ____ ) her for the job because she is intelligent and attentive.", answer: "recommend" },
+                    { sentence: "To ( ____ ) Dan's birthday, his friends are going to have a party.", answer: "celebrate" },
+                    { sentence: "She was ( ____ ) from the New York branch to the Los Angeles branch.", answer: "transferred" },
+                    { sentence: "Is this dress available in a smaller ( ____ )? This one too big.", answer: "size" },
+                    { sentence: "He arrived at the airport late, and ( ____ ) his flight, so he had to travel the next day.", answer: "missed" },
+                    { sentence: "To avoid the danger from high wind, everyone was told to leave town ( ____ ) the hurricane arrived.", answer: "before" },
+                    { sentence: "I went on a ( ____ ) of London on a double-decker bus to go sightseeing.", answer: "tour" },
+                    { sentence: "You're driving too ( ____ ); you should slow down.", answer: "fast" },
+                    { sentence: "I haven't eaten anything all day. I'm so ( ____ ).", answer: "hungry" },
+                    { sentence: "She was awarded a promotion based on her excellent ( ____ ) on the job.", answer: "performance" },
+                    { sentence: "It was so ( ____ ) outside that no one wanted to leave the air-conditioned house.", answer: "hot" },
+                    { sentence: "You may not ( ____ ) with his method, but there's no question that he makes a lot of money for the company.", answer: "agree" },
+                    { sentence: "I'm not sure I can come tomorrow. I'll have to ( ____ ) my schedule.", answer: "check" },
+                    { sentence: "Some people wear ( ____ ) to help them see better.", answer: "glasses" },
+                    { sentence: "The elevator is broken, so you will have to take the ( ____ ) to get to the second floor.", answer: "stairs" },
+                    { sentence: "( ____ ) is my jacket? I can't find it.", answer: "Where" },
+                    { sentence: "The money was ( ____ ) amongst several people.", answer: "shared" },
+                    { sentence: "For ( ____ ) about the product, please consult the instruction manual.", answer: "information" },
+                    { sentence: "I have trouble ( ____ ) at night, so I usually wake up very tired.", answer: "sleeping" },
+                    { sentence: "Over three hundred people ( ____ ) the store's grand opening.", answer: "attended" },
+                    { sentence: "I wanted to buy the book, but the bookstore didn't have any in ( ____ ). They expect to receive more next week.", answer: "stock" },
+                    { sentence: "The class had to be ( ____ ) indefinitely because of the summer schedule.", answer: "postponed" },
+                    { sentence: "You can ( ____ ) your order as soon as you know what you want to purchase.", answer: "place" },
+                    { sentence: "Thank you very much for your help on such short ( ____ ). It helped us immensely when time was running out.", answer: "notice" },
+                    { sentence: "Can I bring you something to ( ____ )? Perhaps tea or coffee?", answer: "drink" },
+                    { sentence: "My ( ____ ) is very small. There's just my mother, father, and me.", answer: "house" },
+                    { sentence: "The city can be divided into two parts. The outer sections are ( ____ ) new, while the historical city center is rather old, indeed.", answer: "rarely" },
+                    { sentence: "When traveling in a foreign country, you should always carry your passport or some form of ( ____ ).", answer: "identification card" },
+                    { sentence: "The speaker at the conference was very interesting. I ( ____ ) his talk very much.", answer: "liked" },
+                    { sentence: "I was recently ( ____ ) from the Berlin office to the Tokyo office.", answer: "transferred" },
+                    { sentence: "Don't forget to ( ____ ) for a receipt when you pay.", answer: "ask" },
+                    { sentence: "Since you've finished everything else, for the ( ____ ) of the week please focus your attention on finishing the expense reports.", answer: "rest" },
+                    { sentence: "I don't ( ____ ) what I wrote. I'm going to rewrite it completely.", answer: "understand" },
+                    { sentence: "The residents were advised to evacuate their homes ( ____ ) the storm reached them.", answer: "before" },
+                    { sentence: "Recent studies have shown that the shopping ( ____ ) of consumers have changed dramatically in the past ten years.", answer: "habits" },
+                    { sentence: "Although sales were down last quarter, the owner had high ( ____ ) that business would improve soon.", answer: "expectations" },
+                    { sentence: "I know you love traveling abroad. Would you be ( ____ ) to take a position in our overseas office?", answer: "able" },
+                    { sentence: "I couldn't believe it when he agreed to make an ( ____ ) on the show tonight.", answer: "entry" },
+                    { sentence: "I need to write your first name. How do you ( ____ ) it?", answer: "spell" },
+                    { sentence: "The man ( ____ ) his car keys and spent an hour looking for them this morning.", answer: "lost" },
+                    { sentence: "My flight departed ten minutes later than scheduled but arrived on ( ____ ) at the destination.", answer: "time" },
+                    { sentence: "She was a junior manager, but now she has been ( ____ ) to a senior management position.", answer: "promoted" },
+                    { sentence: "A recent survey found that gadgets like phones and other small electronic ( ____ ) are very popular among online shoppers.", answer: "devices" },
+                    { sentence: "Let's ( ____ ) tomorrow's presentation until next week.", answer: "postpone" },
+                    { sentence: "The amount of air pollution in this town has increased substantially ( ____ ) the factory opened.", answer: "since" },
+                    { sentence: "In my company, it is the manager's job to divide work ( ____ ) the team members.", answer: "among" },
+                    { sentence: "Because of the sale, the bookstore didn't have any more televisions in ( ____ ), but they will get another delivery tomorrow.", answer: "stock" },
+                    { sentence: "To get the new product, you can ( ____ ) your order online or over the telephone.", answer: "place" },
+                    { sentence: "I'm sorry to inform you of this at such short ( ____ ), but everyone is going to need to work late tonight.", answer: "notice" },
+                    { sentence: "Their wedding photographer was an ( ____ ), not a professional; all of their photographs turned out badly.", answer: "amateur" },
+                    { sentence: "There has been peace ( ____ ) the two nations since they signed the international treaty.", answer: "between" },
+                    { sentence: "We thought she would be ( ____ ) about going abroad, but she seemed completely bored.", answer: "excited" },
+                    { sentence: "The company was having cash flow problems and had to take a ( ____ ) from the bank.", answer: "loan" },
+                    { sentence: "He is suffering ( ____ ) a strange illness and has been in the hospital for three weeks.", answer: "from" },
+                    { sentence: "The woman ( ____ ) her eyeglasses and had to buy a new pair.", answer: "lost" },
+                    { sentence: "For more ( ____ ) about the job, please see the advertisement.", answer: "information" },
+                    { sentence: "The return ( ____ ) needs to be provided on the letter.", answer: "address" },
+                    { sentence: "We need to touch ( ____ ). So give me a call tomorrow.", answer: "base" },
+                    { sentence: "Even though she failed her last driving test, she had high ( ____ ) that she would pass this time.", answer: "hopes" },
+                    { sentence: "They ( ____ ) a mistake in how they spelled my name.", answer: "made" },
+                    { sentence: "The company caused the pollution, so they need to ( ____ ) the cost of the cleanup themselves.", answer: "cover" },
+                    { sentence: "Employees will lose pay accordingly if they are ( ____ ) to work.", answer: "late" }
+                ]},
+                'web_test1': { title: "Complete Web Practice Test 1 (18)", items: [
+                    { sentence: "You're driving too slowly. We're going to be ( ____ ).", answer: "late" },
+                    { sentence: "I need to pick up some medicine at the ( ____ ).", answer: "pharmacy" },
+                    { sentence: "I went to the supermarket yesterday to ( ____ ) some food.", answer: "buy" },
+                    { sentence: "The woman ( ____ ) her eyeglasses and had to buy a new pair.", answer: "lost" },
+                    { sentence: "For more online information about the job, please see the ( ____ ).", answer: "advertisement" },
+                    { sentence: "The return needs to be provided to that ( ____ ).", answer: "address" },
+                    { sentence: "We need to touch ( ____ ), so give me a call tomorrow.", answer: "base" },
+                    { sentence: "Even though she failed her last driving test, she had high ( ____ ) that she would pass this time.", answer: "hopes" },
+                    { sentence: "I ( ____ ) up early this morning, so I had breakfast early.", answer: "woke" },
+                    { sentence: "You need to make an ( ____ ) if you would like to speak to the director.", answer: "appointment" },
+                    { sentence: "He was assistant manager, but now he has been ( ____ ) to manager.", answer: "promoted" },
+                    { sentence: "They ( ____ ) a mistake in how they spelled my name.", answer: "made" },
+                    { sentence: "Although you don't agree with his methods, we still have to follow his ( ____ ).", answer: "instructions" },
+                    { sentence: "You need to use that key to ( ____ ) the door.", answer: "unlock" },
+                    { sentence: "The college offers a wide range of classes for the young and old ( ____ ).", answer: "alike" },
+                    { sentence: "The company caused the pollution, so they need to ( ____ ) the cost of the clean-up themselves.", answer: "cover" },
+                    { sentence: "Employees will lose pay accordingly if they are late to ( ____ ).", answer: "work" },
+                    { sentence: "I can finally relax now that the big project has reached an ( ____ ).", answer: "end" }
+                ]}
+            }
+        },
+        'F': {
+            name: "Dictation",
+            tests: {
+                't1': { title: "Test 1 (14)", items: [
+                    "It will be ready on Monday.",
+                    "I wish that we didn't have so much work to do.",
+                    "It's a good idea to be attentive at meetings.",
+                    "Where did you put the keys?",
+                    "There is going to be a party on Friday to celebrate our success.",
+                    "I go to the park every day.",
+                    "You need to make sure that everything is ready for production.",
+                    "The boss told me that they are doing everything they can.",
+                    "If you plan on attending the event, please reply to this email.",
+                    "The bus stops here every fifteen minutes.",
+                    "The company is watching its staffing and materials costs.",
+                    "It's a nice day to be outside.",
+                    "The agreement will be drawn up by the legal department.",
+                    "Companies can apply for certain tax credits and incentives."
+                ]},
+                't2': { title: "Test 2 (14)", items: [
+                    "I hope to be finished by the weekend.",
+                    "Where did you leave your jacket?",
+                    "Sorry, but I haven't been informed about the plans yet.",
+                    "Could you just wait a moment until I've finished speaking?",
+                    "She enjoys going out with friends.",
+                    "The inspection is going to take place at the end of this month.",
+                    "To control its debt, the company has decided to limit its spending.",
+                    "The company hasn't expanded as much as they'd hoped.",
+                    "It seemed like the right thing to do at the time.",
+                    "In my opinion, I don't think we should go ahead.",
+                    "Price is determined by the cost of production.",
+                    "Could I please have some more coffee?",
+                    "I'm going to have a day off next week.",
+                    "The boss said she needs the report by Friday."
+                ]},
+                't3': { title: "Test 3 (14)", items: [
+                    "They asked us to work this weekend.",
+                    "There were a lot of people there, and it was quite crowded.",
+                    "We have had to raise prices to cover our costs.",
+                    "She's going to return to work tomorrow.",
+                    "The company is experiencing financial problems.",
+                    "His assistant handles all of his travel arrangements.",
+                    "She says she really likes working there.",
+                    "He said he was going to have to work late.",
+                    "The people in this town seem really nice.",
+                    "The job offers a better position with more pay.",
+                    "Due to unforeseen circumstances, today's meeting has been cancelled.",
+                    "She always puts her phone in the pocket inside her coat.",
+                    "I will contact you next week to firm up the plans.",
+                    "I was hoping for some rest and relaxation."
+                ]},
+                't4': { title: "Test 4 (14)", items: [
+                    "I'm afraid I disagree with you.",
+                    "At the moment, it's raining really heavily.",
+                    "We should be able to find a way forward if we put our heads together.",
+                    "She said she really enjoyed her meal.",
+                    "Customers should note that our phone number and email will remain the same.",
+                    "The train arrived half an hour late.",
+                    "Looking forward to seeing you tomorrow.",
+                    "Having a hobby is good for your mental health.",
+                    "The store is always so busy, especially on the weekends.",
+                    "I need to work until 9 o'clock tonight.",
+                    "Would you consider moving if we offered you a transfer?",
+                    "Many people dream of getting a well-paid office job.",
+                    "Please have the report ready by the weekend.",
+                    "Profits were much higher than the company had expected."
+                ]},
+                't5': { title: "Test 5 (14)", items: [
+                    "There's going to be a party for all of the employees.",
+                    "I don't like eating a big dinner.",
+                    "Where is the paper that we use in the copy machine?",
+                    "His house is so nice and comfortable.",
+                    "The flight will depart in two hours.",
+                    "It's too cold out, so we'd better stay in today.",
+                    "The agreement needs to be signed in front of two other people.",
+                    "The company will need two references for you.",
+                    "I can't think of a better solution right now.",
+                    "She likes dogs as well as cats.",
+                    "There will be extra charges for paying late.",
+                    "He really can't stand going to the cinema.",
+                    "If you need some help, just let me know.",
+                    "The house was cleaned, inside and out."
+                ]},
+                't6': { title: "Test 6 (18)", items: [
+                    "The leak in the sink has just been repaired.",
+                    "Please be sure to check the spelling and grammar on all of your reports.",
+                    "They presented a proposal to expand the company.",
+                    "Why aren't you eating anything?",
+                    "I was afraid something was going to go wrong.",
+                    "If you need any help, just give me a call.",
+                    "I threw those old newspapers away.",
+                    "Please report to my office at 9 am.",
+                    "The deadline for the project is next Friday.",
+                    "There shouldn't be any delay in getting the job done.",
+                    "If only we didn't have to work this weekend.",
+                    "It would be a good idea to put in some extra effort.",
+                    "I can't find a copy of that report anywhere.",
+                    "The company announced that there were going to be some cutbacks.",
+                    "I don't exercise as often as I should.",
+                    "Please be sure that all of the checks and controls have been carried out.",
+                    "Our new boss is really treating us like a team.",
+                    "He said he was going to arrive 20 minutes late."
+                ]},
+                't7': { title: "Test 7 (18)", items: [
+                    "If you aren't going to come, please let us know.",
+                    "He takes the train to work every day.",
+                    "The company is controlling spending to increase its profits.",
+                    "It's a nice day for a walk in the park.",
+                    "They failed to reach an agreement on the new proposal.",
+                    "Japanese are often understaffed these days.",
+                    "They told us they would be cutting down our hours.",
+                    "The event is going to take place in the city park.",
+                    "We're going to have to inform the customers about the change.",
+                    "The manager will return to the office at 4 o'clock.",
+                    "The company had to close its San Francisco office.",
+                    "If you'd like an appointment, please have a word with my assistant.",
+                    "Do you like living here?",
+                    "She said she was hoping to finish work early.",
+                    "The restaurants here are so expensive.",
+                    "I accepted the job because it meant I'd earn more money.",
+                    "We are going to have to hold the meeting a little earlier today than planned.",
+                    "The document is on my desk next to the phone."
+                ]},
+                't8': { title: "Test 8 (14)", items: [
+                    "All of the employees of this company are team members.",
+                    "Customers can always send items back to us to get a refund.",
+                    "I just can't agree with you about this.",
+                    "If we work together, we'll be able to find a good solution.",
+                    "He mentioned that his brother lives in Chicago.",
+                    "Contact information for our new boss is provided in the email.",
+                    "There was an accident, and the road was closed.",
+                    "I wanted to arrive early to get everything ready.",
+                    "Being lonely can have a negative effect on your health.",
+                    "The store is offering large discounts to attract new customers.",
+                    "I've had to work late every night this week.",
+                    "Would you consider working more hours if we offered you a promotion?",
+                    "Some people can't stand the thought of sitting at a desk all day long.",
+                    "She told him that his performance had been disappointing."
+                ]},
+                't9': { title: "Test 9 (14)", items: [
+                    "He wasn't able to finish the project on time.",
+                    "The ticket is in the pocket of my coat.",
+                    "We're going to be informed about the change in policy next week.",
+                    "You can use this workstation once I'm finished.",
+                    "He doesn't really like going out at night.",
+                    "The company report indicated a huge drop in profits.",
+                    "She likes to go swimming, especially in the summer.",
+                    "The information on the new jobs will be published on the company's website.",
+                    "I really wasn't sure if we were doing the right thing.",
+                    "He thought that it was too late to make any changes.",
+                    "The company is going to improve the quality of the product.",
+                    "I would love some cake with my coffee.",
+                    "She wasn't able to arrive on time.",
+                    "The workload was demanding and the pay was low."
+                ]},
+                't10': { title: "Test 10 (14)", items: [
+                    "There's going to be a party to celebrate his retirement.",
+                    "He really enjoys eating at that new restaurant.",
+                    "Where is the ink that we use in the printer?",
+                    "Her house is a bit small, but it has a big garage.",
+                    "We're going to have to change our plans completely.",
+                    "Some people love to go skiing when it's snowy outside.",
+                    "The buyer didn't sign the agreement, so the sale didn't go through.",
+                    "It's a good idea to keep your resume up to date.",
+                    "I think it would be better if we did nothing.",
+                    "He really enjoys playing online computer games.",
+                    "There is a 10-day grace period before payment is considered late.",
+                    "She is going to go see that new movie on the weekend.",
+                    "I needed help, but no one was around to assist me.",
+                    "We need to keep this workspace clean and organized."
+                ]},
+                't_extra': { title: "Extra MP3 Collection (98 items)", items: [
+                    "I have to agree with you.",
+                    "The company first opened, when I was much younger.",
+                    "I don't have any information.",
+                    "It's a good idea to create a different version of your resume.",
+                    "You can use the computer in a minute.",
+                    "I'd love to go.",
+                    "Do you live here?",
+                    "Please note that the Phone and the fax number will remain the same.",
+                    "The hotels are so nice here.",
+                    "I'll see you on Thursday.",
+                    "Various tax benefits are available for you and your employees.",
+                    "I have tomorrow's sheet please.",
+                    "Having a pet can reduce stress.",
+                    "I'll be finished by Friday.",
+                    "Report any computer issues to technical support.",
+                    "Let's put our heads together and come up with a solution.",
+                    "We need to make sure that our department is ready for inspection.",
+                    "He said he would like a cup of coffee.",
+                    "I turned down the offer because they needed someone who could travel.",
+                    "Today's meeting will take place a little earlier than we thought.",
+                    "I knew something would go wrong with the plan.",
+                    "The plan will be drawn tomorrow morning when everyone is together.",
+                    "Why do you see some plants didn't grow?",
+                    "I've to agree with you.",
+                    "The proposal is finished.",
+                    "It's raining at the moment.",
+                    "Let's put our heads together and come up with a solution.",
+                    "Please reply to this email if you're attending the seminar.",
+                    "The train comes here every twenty minutes.",
+                    "I turned down the offer because they needed someone who could travel.",
+                    "I like to visit my parents on the weekends.",
+                    "It's a good day for being outdoors.",
+                    "According to the weather forecast it's going to be really hot this weekend.",
+                    "I threw the magazine away yesterday.",
+                    "The document needs to be edited.",
+                    "I'll be back in the middle of September.",
+                    "The preceding customer is repair.",
+                    "I wish we didn't have to work that night.",
+                    "When is the game?",
+                    "They presented a plan to reduce the large debt.",
+                    "The company has grown too large over the years.",
+                    "I don't like to eat breakfast.",
+                    "She knows several journalists who work for a large newspaper.",
+                    "The hotels are so noisy here.",
+                    "I'm busy let's take a break.",
+                    "Various tax incentives are available to you and your employees.",
+                    "The heating system was just repaired.",
+                    "Many companies operate in more than one country.",
+                    "When is the game?",
+                    "The human resources department is doing everything it can.",
+                    "The company has gone too large in the past two years.",
+                    "Can you intern the loss over the company? The new insurance has a loss over the company.",
+                    "I eat there every night.",
+                    "According to the weather forecast it's going to be really hot this weekend.",
+                    "Give me your phone if you need help moving.",
+                    "I've to agree with you.",
+                    "I'll be finished by Friday.",
+                    "Report to computer for any technical support.",
+                    "Let's put our heads together and come up with a solution.",
+                    "We need to make sure that our company is ready for inspection.",
+                    "I turned down the offer because they needed someone who could travel.",
+                    "Today's meeting will take place a little earlier than we thought.",
+                    "The plan will be drawn tomorrow morning when everyone is together.",
+                    "Why do you see some plants didn't grow?",
+                    "I think about half of South America uses voting technology.",
+                    "I went to the University of Bristol where I studied chemistry.",
+                    "This is what we would call a state of equilibrium.",
+                    "Professor Smith will be late for today's lecture.",
+                    "Three of the students were confused by the key hypothesis.",
+                    "The circulation desk is located on the ground floor.",
+                    "Patients diagnosed with heart failure will often report being depressed.",
+                    "There was little available evidence to contradict his viewpoint.",
+                    "We have to hand our assignments in tomorrow at the latest.",
+                    "The majority of students in this college are postgraduates.",
+                    "All first-year students should attend the introductory lecture today.",
+                    "Remember to take all your belongings when you leave the lab.",
+                    "You must submit your assignments by next Friday at the latest.",
+                    "The time of the math lecture has been changed to 10.30.",
+                    "Final year business students have to write a 5000-word essay on market trends.",
+                    "Junk food at school should be banned.",
+                    "My neighbor has been practicing the piano for thirteen years.",
+                    "Everyone excepted, he decided to go.",
+                    "Archeology helps to understand history and culture.",
+                    "Do you know the book whose we saw the other day?",
+                    "She had taken her father's advice literally.",
+                    "Heat waves happen every year in India.",
+                    "This situation affected him greatly.",
+                    "My cousin wondered if she could have majored in French.",
+                    "The music has a great effect on everybody.",
+                    "My siblings always study diligently.",
+                    "Poland used to be a communist country.",
+                    "They often share a bottle of wine while reminiscing over family photo albums.",
+                    "This particular quote is indeed inspiring.",
+                    "There was a dearth of usable firewood at the campsite.",
+                    "Corruption is at its peak during election time.",
+                    "Their children didn't stop whining.",
+                    "You'll have to bear the consequences of your actions.",
+                    "Theme parks are a source of fun for people of all ages."
+                ]}
+            }
+        },
+        'G': {
+            name: "Passage Reconstruction",
+            tests: {
+                'all_passages': { title: "All Passages (21)", items: [
+                    {
+                        text: "James and Ann were driving to the airport. Ann asked James if he had remembered to take his passport. He realized that he had forgotten it. He had left in his jacket pocket at home. They turned around to pick it up. They arrived at the airport just in time to catch their flight.",
+                        summary: "James and Ann were driving to the airport. Ann asked if James had his passport. He forgot it at home. They turned back to get it and arrived just in time for their flight."
+                    },
+                    {
+                        text: "Thanks so much for dinner last night. We had a really good time. We were especially glad to be meet your little daughter. I hope you will be able to come to visit us someday soon. Let's stay in touch.",
+                        summary: "Thanks for dinner last night! We had a great time, especially meeting your daughter. We hope you can visit us soon. Let's keep in touch!"
+                    },
+                    {
+                        text: "Robert went to a nice restaurant for a dinner. When the waiter brought the Bill Robert reached for his wallet, but it wasn't in his pocket. He remembered having his wallet when he came into the restaurant. The waiter looked around the floor near his table. He found the table under the table.",
+                        summary: "Robert went to a restaurant for dinner. When the waiter brought the bill, he realized his wallet was missing. The waiter found it under the table."
+                    },
+                    {
+                        text: "After working for thirty years as a salesperson. James decided to retire. The first few weeks of his retired life were fine. He relaxed and spent lot of time reading after a month. He started to get bored. He decided to volunteer at the local animal rescue center. He loved working with the animals, and was glad to have a scheduled activity to do each day.",
+                        summary: "James worked as a salesperson for thirty years. When he retired, he relaxed at first but then got bored. He decided to help at an animal rescue center. He enjoyed working with the animals and liked having something to do every day."
+                    },
+                    {
+                        text: "Sam was on a busy flight that had been delayed. The plane finally landed and arrived at the gate then all the passengers got up to get their luggage. The women in front of Sam accidentally bumped him in the arm. Just as she was apologizing, her bag fell from the overhead compartment and hit him on the.",
+                        summary: "Sam was on a delayed flight. When the plane landed, a woman bumped his arm. Her bag fell and hit him on the head. Sam didn't want to fly again soon."
+                    },
+                    {
+                        text: "Employees who wish to take time off during the summer should check with their managers in advance. Many people plan to be away from the office during the summer. As a company we would like to make sure all projects have enough people working on them before we approve requests for time off.",
+                        summary: "Employees should ask their managers for time off in summer. The company wants to ensure enough workers are available for project before approving requests."
+                    },
+                    {
+                        text: "John bought a new phone and was looking forward to trying it out as soon as possible. The moment john got home, he tried to turn it on, but it didn't work. He immediately drove back to the store. The salesperson was very nice and showed john how to insert the battery. John was pleased that the phone was working properly, but at the same time, he felt embarrassed because he should have read the instructions.",
+                        summary: "John bought a new phone, but it didn't turn on. He returned to the store, and the salesperson helped him insert the battery. The phone worked, but John felt embarrassed."
+                    },
+                    {
+                        text: "As I told you at our last meeting, I am moving on to a new position in another company next week. My last working day is Friday, January 25th. Thanks for being such a great team work to work with! I will miss you all hope you will stay in touch.",
+                        summary: "I am starting a new job next week. My last day here is Friday, January 25th. Thank you for being a great team I will miss you all and hope we can stay in touch."
+                    },
+                    {
+                        text: "I was at the International Trade fair in Rome last week, and it was exiting. Roam is a beautiful city. There were people from all over the world at the fair. I met a sales manager whose company sells software and it sounded like there might be a business opportunity. I'll definitely stay in touch with him as a business contact. I'm writing a report of the trip right now and I should be able to send it out by noon today.",
+                        summary: "I went to the International Trade Fair in Rome last week. It was exciting, and I met a sales manager from a software company. I found a possible business opportunity with him. I am writing a report about my trip and will send it by noon today."
+                    },
+                    {
+                        text: "Anna was organizing a birthday party for coworker, Susan. Anna wanted it to be a surprise party, so Anna wanted everyone else in the office not to tell Susan about the party. Then, Anna asked the president of the company to send out an email inviting everyone to a company meeting. Susan walked into the conference room excepting a meeting, but instead, everyone shouted, 'Happy Birthday'.",
+                        summary: "Anna planned a surprise birthday party for Susan. She asked everyone to keep it a secret and got the president to send a meeting invite. When Susan entered the room, everyone shouted, \"Happy Birthday\""
+                    },
+                    {
+                        text: "I am sorry about all the confusion regarding your pay rate. Unfortunately, our budget has been cut and so we have had to reduce the amount that we can offer. I hope this clears things up but do come back to me if you would like more information.",
+                        summary: "I'm sorry for the confusion about your pay. Our budget is lower now, so we cannot offer as much money. I hope this helps, and please ask if you have more questions."
+                    },
+                    {
+                        text: "Mary won this year's best teacher award at our university. She has been known for her creative and unique teaching style for many years. Her award included a trip to Paris for one week. Mary and her husband have never been to Paris and they are very excited about it.",
+                        summary: "Mary won the best teacher award. She gets a one-week trip to Paris, and she and her husband are excited because they have never been there."
+                    },
+                    {
+                        text: "Thank you for your interest in our certificate program. The program is specially designed for people with a full-time job. All our classes are offered at night and on weekends. Not only can our program offer you the knowledge you need in your field, it will also give you the opportunity to meet with people working in the same industry as you are. Don't hesitate to contact me if you have any questions.",
+                        summary: "Thank you for your interest in our certificate program. It is for full-time workers with classes at night and weekends. You will learn and meet others in your field. Contact me with questions."
+                    },
+                    {
+                        text: "I received a couple of good articles about how to be productive every day at work. I think you will find them useful. These were forwarded by our New York branch. Click on the below link to view the articles. You might learn something new.",
+                        summary: "I got some good articles on being productive at work. They are from our New York branch. Click the link below to read them. You may learn something new!"
+                    },
+                    {
+                        text: "Andrea loves to cook. She wants to write a cookbook with all her favorite recipes. So, she makes dinner every night for her family. After dinner, she asks what they think of the food. Then, she decides if she wants to include the recipe in her cookbook or not.",
+                        summary: "Andrea loves cooking and wants to write a cookbook. She makes dinner for her family and asks for their opinions to decide which recipes to include."
+                    },
+                    {
+                        text: "This is our annual reminder to all employees. Our hospital is known in our community for excellent customer care. We have been providing friendly and quality services to all our patients and are committed to doing the same again this year. Greet your patients with a smile and hospitality.",
+                        summary: "Let's keep up the great work! Our hospital is known for friendly and quality care. Let's make sure we continue to provide this to all our patients and greet them with a smile."
+                    },
+                    {
+                        text: "Anna picked up her suit from the dry cleaners. After she had paid, she noticed that the cleaners had not cleaned the suit properly. She politely brought this to their attention and requested a refund. Although the cleaner apologized, he said that it was not his fault, and refused to give Anna a refund.",
+                        summary: "Anna got her suit from the cleaners, but it wasn't cleaned well. She asked for a refund, but the cleaner refused, saying it wasn't his fault."
+                    },
+                    {
+                        text: "John is the sales manager of a small store. An angry customer called him to complain about a home security system that she had recently bought from his store. She told him that it did not work properly because the alarm went off when she was in the house. Initially she demanded a refund, but when John apologized, and offered to replace her system with a new one, she agreed.",
+                        summary: "John, a sales manager, received a complaint about a security system. The customer wanted a refund, but after John apologized and offered a replacement, she agreed."
+                    },
+                    {
+                        text: "Mark your calendar for office party! This year, we are having a barbecue, Saturday night at 6 p.m. Dress is casual. Please sign up and tell us how many people you will be bringing. See you there!",
+                        summary: "Office BBQ party this Saturday at 6 p.m. Casual dress. Sign up with guest count. See you there!"
+                    },
+                    {
+                        text: "Our gym is located across from your office and is currently offering a special discount to all employees working in your office. According to researchers, getting exercise regularly is a great way to stay positive and healthy. If you sign up for a membership this week, you can get a personal trainer to help you on your first five visits.",
+                        summary: "Our gym, located near the office, offers a discount for your employees. Sign up this week for a personal trainer for your first five visits. Stay healthy!"
+                    },
+                    {
+                        text: "David worked for a bank for three year. He enjoyed his job, but he wanted to have more career options. He decided to go to the business school. After getting his degree he became a manager at the same bank.",
+                        summary: "David worked at the bank for three years, then went to business school for better options, and later returned as a manager."
+                    },
+                    {
+                        text: "John and Lisa had a baby. They both worked at same company but at different department. Their colleague is neighbor next door. So, three of them spend time during the lunch every day.",
+                        summary: "John and Lisa had a baby. They work in the same company. Their neighbor is also their coworker. They eat lunch together every day."
+                    },
+                    {
+                        text: "Employees are reminded that the last person leaving the office must ensure all windows and doors are securely locked. If you are working beyond regular hours, please check if anyone else is still in the office a kindly inform them before you fore Thank you for your cooperation on this mother.",
+                        summary: "The last person to leave the office must lock all windows and doors. If you stay late, check if anyone is still there and let them know before you leave. Thank you for your cooperation."
+                    },
+                    {
+                        text: "George works in the film industry in Los Angeles. He thinks that in this job, he will get the chance to meet famous actors and producers every day. However, his work involves editing films, which keeps him in the editing room all the time. As a result, he has never had the opportunity to meet actors or producers.",
+                        summary: "George works in film editing in Los Angeles. He hoped to meet famous people, but his job keeps him in the editing room, so he never meets them."
+                    },
+                    {
+                        text: "I'm pleased to hear you'll be in the city next month. It would be great if we could arrange some time to catch up. I don't believe we need to set up a formal business meeting with the financial advisor, but I'd really enjoy taking you out for lunch. Since I've been traveling quite a bit lately, I'm flexible with dates.",
+                        summary: "I am happy you are coming next month, so let's skip the business meeting and have lunch instead; I am free any day."
+                    }
+                ]}
+            }
+        }
+    };
+
+    let currentPart = 'A';
+    let currentTest = '';
+    let currentIndex = 0;
+    let isAnswerVisible = false;
+
+    function switchPart(part, event) {
+        currentPart = part;
+        currentIndex = 0;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if (event) event.target.classList.add('active');
+
+        updateTestOptions();
+
+        const answerBtn = document.getElementById('answerBtn');
+        if (currentPart === 'B' || currentPart === 'C') {
+            answerBtn.classList.remove('hidden');
+        } else {
+            answerBtn.classList.add('hidden');
+        }
+
+        document.getElementById('standardControls').classList.add('hidden');
+        document.getElementById('dictationSection').classList.add('hidden');
+        document.getElementById('summarySection').classList.add('hidden');
+
+        if (currentPart === 'F') {
+            document.getElementById('dictationSection').classList.remove('hidden');
+        } else if (currentPart === 'G') {
+            document.getElementById('summarySection').classList.remove('hidden');
+        } else {
+            document.getElementById('standardControls').classList.remove('hidden');
+        }
+
+        loadTestContent();
+    }
+
+    function updateTestOptions() {
+        const select = document.getElementById('testSelect');
+        select.innerHTML = "";
+        const tests = database[currentPart].tests;
+
+        for (let key in tests) {
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = tests[key].title;
+            select.appendChild(option);
+        }
+
+        currentTest = select.value;
+    }
+
+    function loadTestContent() {
+        currentTest = document.getElementById('testSelect').value;
+        currentIndex = 0;
+        showItem();
+    }
+
+    function showItem() {
+        const display = document.getElementById('displayArea');
+        const counter = document.getElementById('counterDisplay');
+        const status = document.getElementById('statusMessage');
+        const userInput = document.getElementById('userInput');
+        const summaryInput = document.getElementById('summaryInput');
+        const referenceBox = document.getElementById('referenceSummaryBox');
+
+        status.textContent = "";
+        if (userInput) userInput.value = "";
+        if (summaryInput) summaryInput.value = "";
+        if (referenceBox) referenceBox.classList.add('hidden');
+        isAnswerVisible = false;
+
+        const testObj = database[currentPart].tests[currentTest];
+        if (!testObj || !testObj.items.length) {
+            display.textContent = "No content available.";
+            counter.textContent = "";
+            return;
+        }
+
+        const items = testObj.items;
+        counter.textContent = `(${currentIndex + 1} of ${items.length})`;
+        const currentData = items[currentIndex];
+
+        if (currentPart === 'B') {
+            display.textContent = currentData.jumbled;
+            document.getElementById('answerBtn').textContent = "👁️ Show Answer";
+        } else if (currentPart === 'C') {
+            display.textContent = currentData.sentence;
+            document.getElementById('answerBtn').textContent = "👁️ Show Missing Word";
+        } else if (currentPart === 'F') {
+            display.textContent = "🔊 Listen and type what you hear in the box below...";
+        } else if (currentPart === 'G') {
+            display.textContent = currentData.text;
+        } else {
+            display.textContent = typeof currentData === 'string' ? currentData : currentData.answer;
+        }
+    }
+
+    function speakText() {
+        const testObj = database[currentPart].tests[currentTest];
+        if (!testObj || !testObj.items.length) return;
+
+        const currentData = testObj.items[currentIndex];
+        let textToSpeak = "";
+
+        if (currentPart === 'B') {
+            textToSpeak = currentData.jumbled.replace(/\//g, ' ');
+        } else if (currentPart === 'C') {
+            textToSpeak = currentData.sentence.replace(/\( ____ \)/g, currentData.answer);
+        } else if (currentPart === 'G') {
+            textToSpeak = currentData.text;
+        } else if (typeof currentData === 'string') {
+            textToSpeak = currentData;
+        } else {
+            textToSpeak = currentData.answer;
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+
+            const status = document.getElementById('statusMessage');
+            utterance.onstart = () => {
+                status.style.color = "#2e7d32";
+                status.textContent = "Playing audio...";
+            };
+            utterance.onend = () => { status.textContent = ""; };
+            utterance.onerror = () => {
+                status.style.color = "#d32f2f";
+                status.textContent = "Error playing audio.";
+            };
+
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Your browser does not support Speech Synthesis.");
+        }
+    }
+
+    function toggleAnswer() {
+        const testObj = database[currentPart].tests[currentTest];
+        if (!testObj) return;
+
+        const currentData = testObj.items[currentIndex];
+        const display = document.getElementById('displayArea');
+        const answerBtn = document.getElementById('answerBtn');
+
+        if (currentPart === 'B') {
+            if (isAnswerVisible) {
+                display.textContent = currentData.jumbled;
+                answerBtn.textContent = "👁️ Show Answer";
+                isAnswerVisible = false;
+            } else {
+                display.textContent = currentData.answer;
+                answerBtn.textContent = "🙈 Hide Answer";
+                isAnswerVisible = true;
+            }
+        } else if (currentPart === 'C') {
+            if (isAnswerVisible) {
+                display.textContent = currentData.sentence;
+                answerBtn.textContent = "👁️ Show Missing Word";
+                isAnswerVisible = false;
+            } else {
+                display.textContent = currentData.sentence.replace(/\( ____ \)/g, `[ ${currentData.answer.toUpperCase()} ]`);
+                answerBtn.textContent = "🙈 Hide Word";
+                isAnswerVisible = true;
+            }
+        }
+    }
+
+    function toggleSummaryAnswer() {
+        const testObj = database['G'].tests[currentTest];
+        if (!testObj) return;
+
+        const currentData = testObj.items[currentIndex];
+        const referenceBox = document.getElementById('referenceSummaryBox');
+
+        if (referenceBox.classList.contains('hidden')) {
+            referenceBox.innerHTML = `<strong>Suggested Model Summary:</strong><br>${currentData.summary}`;
+            referenceBox.classList.remove('hidden');
+        } else {
+            referenceBox.classList.add('hidden');
+        }
+    }
+
+    function checkDictation() {
+        const testObj = database['F'].tests[currentTest];
+        if (!testObj) return;
+
+        const currentData = testObj.items[currentIndex];
+        const userText = document.getElementById('userInput').value.trim();
+        const status = document.getElementById('statusMessage');
+
+        if (!userText) {
+            status.style.color = "#d32f2f";
+            status.textContent = "Please enter text first.";
+            return;
+        }
+
+        const cleanUser = userText.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+        const cleanTarget = currentData.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+
+        if (cleanUser === cleanTarget) {
+            status.style.color = "#2e7d32";
+            status.textContent = "Correct! Great job! 👏";
+        } else {
+            status.style.color = "#d32f2f";
+            status.textContent = `Incorrect. Correct text: "${currentData}"`;
+        }
+    }
+
+    function nextItem() {
+        const testObj = database[currentPart].tests[currentTest];
+        if (testObj && testObj.items.length) {
+            currentIndex = (currentIndex + 1) % testObj.items.length;
+            showItem();
+        }
+    }
+
+    function prevItem() {
+        const testObj = database[currentPart].tests[currentTest];
+        if (testObj && testObj.items.length) {
+            currentIndex = (currentIndex - 1 + testObj.items.length) % testObj.items.length;
+            showItem();
+        }
+    }
+
+    updateTestOptions();
+    loadTestContent();
+</script>
+
+</body>
+</html>
